@@ -49,6 +49,7 @@ LIVROS = [
   "the-world-for-sale-money-power-and-the-traders-who-barter-fa",
   "robinson-crusoe",
   "a-arte-da-guerra",
+  "apologia-de-socrates",
 ];
 
 GENEROS = [
@@ -57,6 +58,7 @@ GENEROS = [
   "Biografia",
   "Viagem",
   "História",
+  "Filosofia",
   "Suspense policial",
   "Economia e negócios",
   "Desenvolvimento pessoal",
