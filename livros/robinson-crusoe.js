@@ -5,7 +5,7 @@ ano: 1719
 genero: Literatura
 paginas: 300
 nota: 4.5
-lido: 2026
+lido: Dezembro de 2026
 cor: #2E5A4C
 letra: #F1E9D6
 capa: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT68wbLQ5c5cgndUvQQOQ440x9xwJcm3kZN5T9ke1wtDw&s=10
