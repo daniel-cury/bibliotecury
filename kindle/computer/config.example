@@ -1,0 +1,9 @@
+# Copy to ~/.config/kindle-sync/config (chmod 600) and fill in.
+# Kindle's IP on your Wi-Fi (Jobman shows it when SSH over Wi-Fi is on)
+host=192.168.1.50
+# SSH password shown by Jobman
+password=CHANGE-ME
+# Books folder on the Kindle (KOReader's home folder)
+livros=/mnt/us/Livros
+# Local clone of your bibliotecury-style site (must contain importar.py)
+site=/path/to/Biblioteca

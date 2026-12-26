@@ -1,0 +1,9 @@
+[Unit]
+Description=Sincroniza o Kindle com o site bibliotecury
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/bin/kindle-sync --esperar 5
+TimeoutStartSec=75min
+Nice=10

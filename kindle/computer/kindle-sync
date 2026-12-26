@@ -1,0 +1,480 @@
+#!/usr/bin/env python3
+"""
+kindle-sync: sincroniza o Kindle com o site bibliotecury.
+
+1. Lê no Kindle (SSH pelo Wi-Fi) os livros que você leu: os marcados como
+   lidos no leitor da Amazon e os marcados "Terminado" no KOReader.
+2. Os que ainda não estão no site viram livros/<nome>.js, feitos pelo
+   importar.py do site (título, autor, ano, gênero, páginas, capa, cores).
+   "lido:" recebe o mês em que você terminou; nota, resumo e "O que eu achei"
+   ficam para você preencher depois.
+3. Atualiza no Kindle os gêneros e cores da estante (vindos do site).
+4. Faz commit e publica no GitHub.
+
+Uso:
+    kindle-sync           sincroniza e publica
+    kindle-sync --teste   só mostra o que faria, sem mudar nada
+    kindle-sync --esperar 5   se o Kindle não responder, tenta a cada 15 min (5 vezes = até 1 hora)
+
+Roda sozinho todo dia às 22:00, tentando até as 23:00 (systemd: kindle-sync.timer). Ver o que aconteceu:
+    journalctl --user -u kindle-sync -n 50
+
+Precisa do Kindle ligado, no Wi-Fi, com "SSH pelo Wi-Fi" ligado no Jobman.
+IP, senha e pastas: ~/.config/kindle-sync/config
+"""
+import difflib
+import importlib
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+import time
+import unicodedata
+from pathlib import Path
+
+CONF_DIR = Path.home() / '.config' / 'kindle-sync'
+MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho',
+         'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+GENEROS_KINDLE = '/mnt/us/koreader/settings/kindle-do-daniel-generos.lua'
+
+# Livros do Kindle que não estão no site: (começo do nome do arquivo) -> (título, autor, gênero)
+EXTRA = {
+    'O corpo fala': ('O corpo fala', 'Pierre Weil', 'Desenvolvimento pessoal'),
+    'Alguma poesia': ('Alguma poesia', 'Carlos Drummond de Andrade', 'Literatura'),
+    'Think and Grow Rich': ('Think and Grow Rich', 'Napoleon Hill', 'Desenvolvimento pessoal'),
+    'Chinese For Dummies': ('Chinese For Dummies', 'Wendy Abraham', 'Acadêmico'),
+    'Os irmãos Karamázov': ('Os irmãos Karamázov', 'Fiódor Dostoiévski', 'Literatura'),
+    'A Metamorfose': ('A Metamorfose', 'Franz Kafka', 'Literatura'),
+    'The Inconvenient Truth': ('The Inconvenient Truth about Change Management', '', 'Economia e negócios'),
+    'What the Buddha Taught': ('What the Buddha Taught', 'Walpola Rahula', 'Filosofia'),
+    'Princípios de Microeconomia': ('Princípios de Microeconomia', 'N. Gregory Mankiw', 'Acadêmico'),
+    'biblia sagrada': ('Bíblia Sagrada', '', 'Filosofia'),
+    'Les Aventures de Tom Sawyer': ('Les Aventures de Tom Sawyer', 'Mark Twain', 'Literatura'),
+}
+
+
+def config():
+    conf = {}
+    for line in (CONF_DIR / 'config').read_text(encoding='utf-8').splitlines():
+        if '=' in line and not line.lstrip().startswith('#'):
+            k, v = line.split('=', 1)
+            conf[k.strip()] = v.strip()
+    return conf
+
+
+CONF = config()
+SITE = Path(CONF['site'])
+LIVROS_KINDLE = CONF.get('livros', '/mnt/us/Livros')
+
+
+def ssh(cmd, data=None):
+    env = dict(os.environ, SSH_ASKPASS=str(CONF_DIR / 'askpass.sh'),
+               SSH_ASKPASS_REQUIRE='force', DISPLAY=os.environ.get('DISPLAY', ':0'))
+    r = subprocess.run(
+        ['ssh', '-o', f'UserKnownHostsFile={CONF_DIR / "known_hosts"}',
+         '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=10',
+         '-o', 'PubkeyAuthentication=no', '-o', 'LogLevel=ERROR',
+         f'root@{CONF["host"]}', cmd],
+        input=data, capture_output=True, env=env)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.decode(errors='replace').strip() or f'ssh saiu com {r.returncode}')
+    return r.stdout
+
+
+# ---------- títulos ----------
+
+def norm(s):
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', ' ', s).strip()
+
+
+def titulo_limpo(t):
+    t = t.split(' -- ')[0]
+    t = re.sub(r'\.amazon\.epub$|\.(epub|pdf|kfx|azw3?|mobi)$', '', t, flags=re.I)
+    t = re.sub(r'\((?:[^)]*Edition|[^)]*z-lib[^)]*)\)', '', t, flags=re.I)
+    t = re.sub(r'_[A-Z0-9]{10}$', '', t)  # ASIN no fim do nome
+    return t.replace('_', ':').strip()
+
+
+def parse_js(p):
+    m = re.search(r'livro\(`\s*\n(.*?)\n\s*\n', p.read_text(encoding='utf-8'), re.S)
+    d = {}
+    for line in (m.group(1).splitlines() if m else []):
+        if ':' in line:
+            k, v = line.split(':', 1)
+            d[k.strip()] = v.strip()
+    return d
+
+
+def site_livros():
+    out = {}
+    for f in sorted((SITE / 'livros').glob('*.js')):
+        if not f.stem.startswith('_'):
+            out[f.stem] = parse_js(f)
+    return out
+
+
+def achar_no_site(titulo, site):
+    """Nome (slug) do livro do site com esse título, ou None."""
+    # arquivos da pasta de livros se chamam "Título - Autor.epub": tenta também só o título
+    for t in (titulo, titulo.split(' - ')[0]):
+        slug = _achar_no_site(t, site)
+        if slug:
+            return slug
+    return None
+
+
+def _achar_no_site(titulo, site):
+    a = norm(titulo_limpo(titulo))
+    a_sem_artigo = re.sub(r'^(the|o|a|os|as|le|la|les) ', '', a)
+    best, score = None, 0.0
+    for slug, d in site.items():
+        b = norm(d.get('titulo', ''))
+        if not b:
+            continue
+        b_sem_artigo = re.sub(r'^(the|o|a|os|as|le|la|les) ', '', b)
+        if a == b or a_sem_artigo == b_sem_artigo:
+            return slug
+        if len(b_sem_artigo) >= 6 and (f' {b_sem_artigo} ' in f' {a} ' or f' {a_sem_artigo} ' in f' {b} '):
+            return slug
+        s = max(difflib.SequenceMatcher(None, a, b).ratio(),
+                difflib.SequenceMatcher(None, a, norm(slug.replace('-', ' '))).ratio())
+        if s > score:
+            best, score = slug, s
+    return best if score >= 0.8 else None
+
+
+def mes_ano(ts):
+    t = time.localtime(ts)
+    return f'{MESES[t.tm_mon - 1]} de {t.tm_year}'
+
+
+# ---------- Kindle ----------
+
+def lidos_no_kindle():
+    """[(título, caminho no Kindle ou '', quando terminou (epoch))]"""
+    lidos = {}
+    sql = ("SELECT p_titles_0_nominal, coalesce(p_location,''), coalesce(p_lastAccess,0) "
+           "FROM Entries WHERE p_readState=2 AND p_type LIKE 'Entry:Item%'")
+    out = ssh(f"sqlite3 -separator '@@' /var/local/cc.db {shlex.quote(sql)}").decode('utf-8', 'replace')
+    for line in out.splitlines():
+        parts = line.split('@@')
+        if len(parts) < 3:
+            continue
+        titulo, local, quando = parts[0], parts[1], int(parts[2] or 0)
+        k = norm(titulo_limpo(titulo))
+        antigo = lidos.get(k)
+        if not antigo or (local and not antigo[1]):
+            lidos[k] = (titulo, local, quando or (antigo[2] if antigo else 0))
+    script = (f'cd {shlex.quote(LIVROS_KINDLE)} 2>/dev/null || exit 0; '
+              'for d in *.sdr; do f=$(ls "$d"/metadata.*.lua 2>/dev/null | head -1); '
+              '[ -n "$f" ] || continue; grep -q \'"complete"\' "$f" || continue; '
+              'm=$(grep -o \'"modified"\\] = "[0-9-]*"\' "$f" | head -1); '
+              'for b in "${d%.sdr}".*; do [ -f "$b" ] && echo "$b@@$m"; done; done; true')
+    for line in ssh(script).decode('utf-8', 'replace').splitlines():
+        nome, _, m = line.partition('@@')
+        if nome.endswith('.amazon.epub'):
+            continue  # atalho para livro da Amazon: o leitor da Amazon já marca
+        data = re.search(r'(\d{4})-(\d{2})-(\d{2})', m)
+        quando = time.mktime((int(data[1]), int(data[2]), int(data[3]), 12, 0, 0, 0, 0, -1)) if data else time.time()
+        k = norm(titulo_limpo(nome))
+        if k not in lidos:
+            lidos[k] = (nome, f'{LIVROS_KINDLE}/{nome}', quando)
+    return list(lidos.values())
+
+
+def baixar_do_kindle(caminho, pasta):
+    destino = Path(pasta) / Path(caminho).name
+    destino.write_bytes(ssh(f'cat {shlex.quote(caminho)}'))
+    return destino
+
+
+# ---------- estante do Kindle (gêneros e cores) ----------
+
+def cinza(hexc, padrao):
+    m = re.fullmatch(r'#?([0-9a-fA-F]{6})', (hexc or '').strip())
+    if not m:
+        return padrao
+    r, g, b = (int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4))
+    return round(0.299 * r + 0.587 * g + 0.114 * b)
+
+
+def lua(s):
+    return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+
+def estante_lua(site):
+    src = (SITE / 'livros.js').read_text(encoding='utf-8')
+    generos = re.findall(r'"([^"]+)"', src[src.index('GENEROS = ['):])
+    canon = {g.lower(): g for g in generos}
+    nomes = [n for n in ssh(f'cd {shlex.quote(LIVROS_KINDLE)} && for f in *; do [ -f "$f" ] && echo "$f"; done; true')
+             .decode('utf-8', 'replace').splitlines() if n]
+    linhas = []
+    for f in nomes:
+        slug = achar_no_site(f, site)
+        extra = next((v for k, v in EXTRA.items() if f.startswith(k)), None)
+        if slug:
+            d = site[slug]
+            t, a, g = d.get('titulo', f), d.get('autor', ''), d.get('genero', '')
+            bg, fg = cinza(d.get('cor'), 90), cinza(d.get('letra'), 233)
+            if abs(bg - fg) < 100:
+                fg = 255 if bg < 128 else 0
+            lido = d.get('lido', '').lower()
+            lido = bool(lido) and not lido.startswith(('parte', 'parcial'))
+            cor = f', bg = {bg}, fg = {fg}'
+        elif extra:
+            t, a, g = extra
+            cor, lido = '', False
+        else:
+            continue  # sem dados: a estante põe em "Outros" com o nome do arquivo
+        primeiro = a.split(',')[0].strip()
+        sobrenome = primeiro.split()[-1] if primeiro else ''
+        g = canon.get(g.lower(), g)
+        linhas.append(f'    [{lua(f)}] = {{ titulo = {lua(t)}, autor = {lua(sobrenome)}, '
+                      f'genero = {lua(g)}{cor}, lido = {str(lido).lower()} }},')
+    return ('-- Kindle do Daniel: genres and spine colours from bibliotecury (made by kindle-sync)\n'
+            'return {\n  generos = { ' + ', '.join(lua(g) for g in generos) + ' },\n  livros = {\n'
+            + '\n'.join(linhas) + '\n  },\n}\n')
+
+
+# ---------- passagens grifadas ----------
+
+SECAO_GRIFOS = '## Passagens grifadas'
+KO_GRIFOS_LUA = r"""
+local lfs = require("libs/libkoreader-lfs")
+local function scan(dir)
+  for e in lfs.dir(dir) do
+    if e ~= "." and e ~= ".." and e ~= "Destaques" then
+      local p = dir .. "/" .. e
+      if lfs.attributes(p, "mode") == "directory" then
+        if e:match("%.sdr$") then
+          for f in lfs.dir(p) do
+            if f:match("^metadata%..+%.lua$") then
+              local ok, d = pcall(dofile, p .. "/" .. f)
+              if ok and type(d) == "table" then
+                local name = e:gsub("%.sdr$", "")
+                for _, a in ipairs(d.annotations or {}) do
+                  if a.text and a.text ~= "" and a.pos0 then
+                    io.write(name, "\31", tostring(a.pageno or 0), "\31", (a.text:gsub("[\r\n]+", " ")), "\30")
+                  end
+                end
+              end
+            end
+          end
+        else
+          scan(p)
+        end
+      end
+    end
+  end
+end
+scan(arg[1])
+"""
+
+
+def grifos_do_kindle():
+    """{título: [(posição, texto)]} juntando My Clippings.txt (leitor da Amazon) e o KOReader."""
+    livros = {}
+    raw = ssh("cat '/mnt/us/documents/My Clippings.txt' 2>/dev/null; true").decode('utf-8-sig', 'replace')
+    for bloco in raw.split('=========='):
+        linhas = [l.rstrip('\r') for l in bloco.strip('\r\n').split('\n')]
+        if len(linhas) < 4 or 'destaque' not in linhas[1].lower():
+            continue  # só destaques (pula notas e marcadores)
+        texto = ' '.join(linhas[3:]).strip()
+        titulo = re.sub(r'\s*\([^()]*\)\s*$', '', linhas[0].strip())  # tira "(Autor)"
+        pos = re.search(r'posição (\d+)', linhas[1]) or re.search(r'página (\d+)', linhas[1])
+        if texto:
+            livros.setdefault(titulo, []).append((int(pos.group(1)) if pos else 0, texto))
+    try:
+        ssh(f'cat > /tmp/ks-grifos.lua', KO_GRIFOS_LUA.encode())
+        out = ssh(f'cd /mnt/us/koreader && ./luajit /tmp/ks-grifos.lua {shlex.quote(LIVROS_KINDLE)}; true')
+        for reg in out.decode('utf-8', 'replace').split('\x1e'):
+            partes = reg.split('\x1f')
+            if len(partes) == 3 and partes[2].strip():
+                livros.setdefault(partes[0], []).append((int(partes[1] or 0), partes[2].strip()))
+    except Exception as e:
+        print(f'  não consegui ler os destaques do KOReader: {e}')
+    return livros
+
+
+def escolher_grifos(itens, quantos=3):
+    """Até 3 destaques espalhados pelo livro (começo, meio, fim), de tamanho bom para ler."""
+    vistos, unicos = set(), []
+    for pos, t in sorted(itens):
+        t = re.sub(r'\s+', ' ', t).strip()
+        k = norm(t)
+        # destaque editado aparece duas vezes: fica o mais longo
+        if any(k in v or v in k for v in vistos):
+            unicos = [(p, u) for p, u in unicos if not (norm(u) in k)]
+            if any(k in norm(u) for _, u in unicos):
+                continue
+        vistos.add(k)
+        unicos.append((pos, t))
+    def frase(t):  # frase inteira: termina com pontuação e não é título em maiúsculas
+        letras = [c for c in t if c.isalpha()]
+        maiusculas = letras and sum(c.isupper() for c in letras) / len(letras) > 0.5
+        return not maiusculas and re.search(r'[.!?…"”»’)]$', t) is not None
+    bons = ([x for x in unicos if 60 <= len(x[1]) <= 450 and frase(x[1])]
+            or [x for x in unicos if 40 <= len(x[1]) <= 600 and frase(x[1])])
+    if len(bons) <= quantos:
+        return [t for _, t in bons]
+    escolhidos = []
+    for i in range(quantos):
+        fatia = bons[i * len(bons) // quantos:(i + 1) * len(bons) // quantos]
+        escolhidos.append(min(fatia, key=lambda x: abs(len(x[1]) - 220))[1])
+    return escolhidos
+
+
+def js_seguro(t):
+    # o texto vai dentro de livro(`...`): sem crase, sem ${, barras dobradas
+    return t.replace('\\', '\\\\').replace('`', "'").replace('${', '$ {')
+
+
+def adicionar_grifos(site):
+    """Põe a seção de passagens grifadas nos livros do site que ainda não têm. Devolve os títulos."""
+    por_slug = {}
+    for titulo, itens in grifos_do_kindle().items():
+        slug = achar_no_site(titulo, site)
+        if slug:
+            por_slug.setdefault(slug, []).extend(itens)
+    feitos = []
+    for slug, itens in sorted(por_slug.items()):
+        js = SITE / 'livros' / f'{slug}.js'
+        texto = js.read_text(encoding='utf-8')
+        if SECAO_GRIFOS in texto:
+            continue  # já tem (e você pode ter editado): não mexe
+        escolhidos = escolher_grifos(itens)
+        if not escolhidos:
+            continue
+        # começa no meio da frase: "…" na frente
+        escolhidos = [('…' + t if t[:1].islower() else t) for t in escolhidos]
+        secao = SECAO_GRIFOS + '\n\n' + '\n\n'.join('> ' + js_seguro(t) for t in escolhidos) + '\n'
+        fim = texto.rindex('`);')
+        texto = texto[:fim].rstrip('\n') + '\n\n' + secao + texto[fim:]
+        js.write_text(texto, encoding='utf-8')
+        feitos.append(site[slug].get('titulo', slug))
+    return feitos
+
+
+# ---------- git ----------
+
+def git(*args):
+    return subprocess.run(['git', '-C', str(SITE), *args], capture_output=True, text=True)
+
+
+# ---------- principal ----------
+
+def main():
+    teste = '--teste' in sys.argv
+    if not (SITE / 'importar.py').exists():
+        sys.exit(f'Não achei o site em {SITE} (o HD Data está montado?)')
+    # --esperar N: se o Kindle não responder (dormindo, sem Wi-Fi), tenta de novo
+    # a cada 15 minutos, até N vezes (usado pela sincronização automática da noite)
+    tentativas = 1
+    if '--esperar' in sys.argv:
+        tentativas = int(sys.argv[sys.argv.index('--esperar') + 1])
+    for tentativa in range(1, tentativas + 1):
+        print(f'{time.strftime("%d/%m %H:%M")} Conectando no Kindle ({CONF["host"]})...', flush=True)
+        try:
+            lidos = lidos_no_kindle()
+            break
+        except Exception as e:
+            if tentativa < tentativas:
+                print(f'  Kindle não respondeu ({e}); tento de novo em 15 minutos.', flush=True)
+                time.sleep(15 * 60)
+                continue
+            sys.exit(f'Não consegui falar com o Kindle: {e}\n'
+                     'Confira se ele está acordado, no Wi-Fi, com o SSH ligado no Jobman, '
+                     'e se o IP em ~/.config/kindle-sync/config ainda é o mesmo.')
+    site = site_livros()
+    novos = [(t, c, q) for t, c, q in lidos if not achar_no_site(t, site)]
+    print(f'{len(lidos)} livros lidos no Kindle, {len(lidos) - len(novos)} já estão no site.')
+    for t, c, q in novos:
+        print(f'  + {titulo_limpo(t)}  (lido: {mes_ano(q) if q else "?"})' + ('' if c else '  [arquivo não está no Kindle]'))
+    if teste:
+        por_slug = {}
+        for titulo, itens in grifos_do_kindle().items():
+            slug = achar_no_site(titulo, site)
+            if slug:
+                por_slug.setdefault(slug, []).extend(itens)
+        for slug, itens in sorted(por_slug.items()):
+            escolhidos = escolher_grifos(itens)
+            if escolhidos and SECAO_GRIFOS not in (SITE / 'livros' / f'{slug}.js').read_text(encoding='utf-8'):
+                print(f'  ✎ {site[slug].get("titulo", slug)}:')
+                for t in escolhidos:
+                    print(f'      > {t}')
+        print('Modo teste: nada foi mudado.')
+        return
+
+    r = git('pull', '--ff-only', '-q')
+    if r.returncode != 0:
+        sys.exit(f'Não consegui atualizar o site do GitHub (git pull):\n{r.stderr}')
+    site = site_livros()
+    novos = [(t, c, q) for t, c, q in lidos if not achar_no_site(t, site)]
+
+    adicionados = []
+    if novos:
+        sys.path.insert(0, str(SITE))
+        importar = importlib.import_module('importar')
+        importar.PADRAO.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            for t, c, q in novos:
+                if not c:
+                    print(f'  ✗ {titulo_limpo(t)}: o arquivo não está mais no Kindle, pulei')
+                    continue
+                antes = {p.name for p in (SITE / 'livros').glob('*.js')}
+                try:
+                    importar.importar(baixar_do_kindle(c, tmp))
+                except Exception as e:
+                    print(f'  ✗ {titulo_limpo(t)}: {e}')
+                    continue
+                for nome in {p.name for p in (SITE / 'livros').glob('*.js')} - antes:
+                    js = SITE / 'livros' / nome
+                    texto = re.sub(r'^lido:[ \t]*$', f'lido: {mes_ano(q)}' if q else 'lido:',
+                                   js.read_text(encoding='utf-8'), count=1, flags=re.M)
+                    # tira "(Portuguese Edition)" e afins do título
+                    texto = re.sub(r'^(titulo:.*?)\s*\([^)]*Edition\)\s*$', r'\1', texto, count=1, flags=re.M)
+                    # gênero vazio: usa o de EXTRA, se o livro estiver lá
+                    extra = next((v for k, v in EXTRA.items() if Path(c).name.startswith(k) or t.startswith(k)), None)
+                    if extra:
+                        texto = re.sub(r'^genero:[ \t]*$', f'genero: {extra[2]}', texto, count=1, flags=re.M)
+                    js.write_text(texto, encoding='utf-8')
+                    adicionados.append(parse_js(js).get('titulo', nome))
+        site = site_livros()
+
+    print('Atualizando a estante no Kindle...')
+    try:
+        ssh(f'cat > {GENEROS_KINDLE}', estante_lua(site).encode('utf-8'))
+    except Exception as e:
+        print(f'  não consegui atualizar a estante: {e}')
+
+    print('Procurando passagens grifadas...')
+    grifados = adicionar_grifos(site)
+    for t in grifados:
+        print(f'  ✎ {t}')
+
+    if not adicionados and not grifados:
+        print('Nada novo para publicar no site.')
+        return
+    git('add', 'livros', 'livros.js', 'capas')
+    partes = []
+    if adicionados:
+        partes.append(f'{len(adicionados)} livro(s) lido(s): ' + ', '.join(adicionados))
+    if grifados:
+        partes.append(f'passagens grifadas em {len(grifados)} livro(s)')
+    msg = 'Kindle: ' + '; '.join(partes)
+    r = git('commit', '-m', msg[:200])
+    if r.returncode != 0:
+        sys.exit(f'Commit falhou:\n{r.stdout}{r.stderr}')
+    r = git('push')
+    if r.returncode != 0:
+        sys.exit(f'Push falhou (o commit ficou só no computador):\n{r.stderr}')
+    print('Publicado no site.')
+    if adicionados:
+        print('Escreva o resumo e o que achou em livros/<nome>.js quando quiser.')
+
+
+if __name__ == '__main__':
+    main()
