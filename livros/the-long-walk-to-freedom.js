@@ -5,7 +5,7 @@ ano: 1994
 genero: Biografia
 paginas: 906
 nota: 4.5
-lido: Novembro de 2026
+lido: Dezembro de 2026
 cor: #4a504f
 letra: #F1E9D6
 capa: capas/the-long-walk-to-freedom.jpg

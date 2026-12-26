@@ -5,7 +5,7 @@ ano: 2023
 genero: Biografia
 paginas: 745
 nota: 4
-lido: 2026
+lido: Junho de 2025
 cor: #0B0964
 letra: #F1E9D6
 capa: capas/elon-musk.jpg

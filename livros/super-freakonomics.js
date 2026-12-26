@@ -5,7 +5,7 @@ ano: 2009
 genero: Economia e negócios
 paginas: 284
 nota: 4.5
-lido: 2026
+lido: Novembro de 2025
 cor: #5B3A7A
 letra: #F1E9D6
 capa: capas/super-freakonomics.jpg

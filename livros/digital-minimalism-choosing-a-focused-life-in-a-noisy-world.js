@@ -5,7 +5,7 @@ ano: 2019
 genero: Desenvolvimento pessoal
 paginas: 295
 nota: 4
-lido: 2023
+lido: Novembro de 2026
 cor: #141414
 letra: #F1E9D6
 capa: capas/digital-minimalism-choosing-a-focused-life-in-a-noisy-world.jpg

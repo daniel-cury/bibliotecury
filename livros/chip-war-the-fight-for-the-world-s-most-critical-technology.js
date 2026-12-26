@@ -5,7 +5,7 @@ ano: 2022
 genero: Economia e negócios
 paginas: 467
 nota: 4.5
-lido: 2026
+lido: Julho de 2026
 cor: #7A2E3A
 letra: #F1E9D6
 capa: capas/chip-war-the-fight-for-the-world-s-most-critical-technology.jpg

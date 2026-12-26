@@ -5,7 +5,7 @@ ano: 1955
 genero: Ficção científica
 paginas: 251
 nota: 3.5
-lido: 2026
+lido: Maio de 2025
 cor: #0B0964
 letra: #F1E9D6
 capa: capas/the-end-of-eternity.jpg

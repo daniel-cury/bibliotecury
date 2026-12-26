@@ -5,7 +5,7 @@ ano: 1988
 genero: Literatura
 paginas: 137
 nota: 5
-lido: Outubro de 2025
+lido: Setembro de 2025
 cor: #300202
 letra: #F1E9D6
 capa: capas/o-alquimista.jpg

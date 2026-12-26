@@ -5,7 +5,7 @@ ano: 2018
 genero: Biografia
 paginas: 90
 nota: 5
-lido: 2024
+lido: Dezembro de 2024
 cor: #5B3A7A
 letra: #F1E9D6
 capa: capas/the-mamba-mentality.jpg

@@ -5,7 +5,7 @@ ano: 1925
 genero: Literatura
 paginas: 304
 nota: 3
-lido: Junho de 2026
+lido: Julho de 2026
 cor: #2F6B4F
 letra: #F1E9D6
 capa: capas/o-processo.jpg

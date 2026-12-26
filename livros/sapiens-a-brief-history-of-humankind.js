@@ -5,7 +5,7 @@ ano: 2011
 genero: História
 paginas: 517
 nota: 4
-lido: 2025
+lido: Agosto de 2025
 cor: #f5f0f0
 letra: #c43c1a
 capa: capas/sapiens-a-brief-history-of-humankind.jpg

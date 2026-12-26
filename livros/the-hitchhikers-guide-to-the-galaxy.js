@@ -5,7 +5,7 @@ ano: 1979
 genero: Ficção científica
 paginas: 175
 nota: 4
-lido: 2026
+lido: Agosto de 2025
 cor: #7A2E3A
 letra: #F1E9D6
 capa: capas/the-hitchhikers-guide-to-the-galaxy.jpg

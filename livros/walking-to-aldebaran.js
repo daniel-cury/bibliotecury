@@ -5,7 +5,7 @@ ano: 2019
 genero: Ficção científica
 paginas: 132
 nota: 3
-lido: 2026
+lido: Março de 2026
 cor: #1F3FB0
 letra: #F1E9D6
 capa: capas/walking-to-aldebaran.jpg

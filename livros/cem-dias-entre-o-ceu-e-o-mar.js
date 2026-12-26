@@ -5,7 +5,7 @@ ano: 1985
 genero: Viagem
 paginas: 140
 nota: 4.5
-lido: 2025
+lido: Outubro de 2025
 cor: #3D6FB6
 letra: #F1E9D6
 capa: capas/cem-dias-entre-o-ceu-e-o-mar.jpg

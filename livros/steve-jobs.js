@@ -5,7 +5,7 @@ ano: 2011
 genero: Biografia
 paginas: 856
 nota: 4
-lido: 2025
+lido: Janeiro de 2026
 cor: #C98A1B
 letra: #F1E9D6
 capa: capas/steve-jobs.jpg
