@@ -1,8 +1,8 @@
 livro(`
-titulo: A Metamorfose: Die Verwandlung (Portuguese Edition)
+titulo: A Metamorfose: Die Verwandlung
 autor: Franz Kafka
 ano: 2017
-genero: 
+genero: Literatura
 paginas: 104
 nota:
 lido: Outubro de 2024
