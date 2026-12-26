@@ -945,9 +945,26 @@ local function plainKey(s)
     return (s:lower():gsub("[^%w]", ""))
 end
 
-local function cleanAmazonTitle(t)
+-- Words of a name, lower case, for comparing "(Theroux Paul)" with "Paul Theroux".
+local function nameWords(s)
+    local w = {}
+    for word in s:lower():gmatch("[^%s,;.]+") do w[word] = true end
+    return w
+end
+
+local function cleanAmazonTitle(t, author)
     t = t:gsub(" %-%- .*$", ""):gsub("%s*%([^()]*Edition%)", ""):gsub("_ ", ": ")
-    return (t:gsub("^%s+", ""):gsub("%s+$", ""))
+    -- website tags in the file name, e.g. "(site.com, other.org)"
+    t = t:gsub("%s*%([^()]*%w%.%a%a+[^()]*%)", "")
+    t = t:gsub("^%s+", ""):gsub("%s+$", "")
+    -- trailing "(Author)" when it's the book's author
+    local group = t:match("%s*%(([^()]+)%)$")
+    if group and author and author ~= "" then
+        local a, g, same = nameWords(author), nameWords(group), true
+        for word in pairs(g) do if not a[word] then same = false end end
+        if same and next(g) then t = t:gsub("%s*%([^()]+%)$", "") end
+    end
+    return t
 end
 
 local function readFile(path)
@@ -1052,12 +1069,12 @@ local function makeAmazonShortcuts()
         local is_dict = lower_title:find("dicion") or lower_title:find("diccion") or lower_title:find("dictionn")
             or lower_title:find("dictionary") or lower_title:find("wörterbuch")
         if SHORTCUT_EXTS[ext] and not is_dict and not known[loc] and lfs.attributes(loc, "mode") == "file" then
-            local title = cleanAmazonTitle(raw_title)
+            local author = credits:match('"display":"([^"]*)"') or ""
+            local last, first = author:match("^([^,]+), (.+)$")
+            if last then author = first .. " " .. last end
+            local title = cleanAmazonTitle(raw_title, author)
             local key = plainKey(title)
             if #key >= 2 and not alreadyHave(key) then
-                local author = credits:match('"display":"([^"]*)"') or ""
-                local last, first = author:match("^([^,]+), (.+)$")
-                if last then author = first .. " " .. last end
                 local safe = title:gsub('[:*?"<>|\\/]', ""):sub(1, 80):gsub("%s+$", "")
                 local fname = safe .. ".amazon.epub"
                 local cover = thumb ~= "" and readFile(thumb) or nil

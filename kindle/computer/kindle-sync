@@ -93,7 +93,8 @@ def norm(s):
 def titulo_limpo(t):
     t = t.split(' -- ')[0]
     t = re.sub(r'\.amazon\.epub$|\.(epub|pdf|kfx|azw3?|mobi)$', '', t, flags=re.I)
-    t = re.sub(r'\((?:[^)]*Edition|[^)]*z-lib[^)]*)\)', '', t, flags=re.I)
+    t = re.sub(r'\([^()]*Edition\)', '', t, flags=re.I)
+    t = re.sub(r'\([^()]*\w\.[a-z]{2,}\b[^()]*\)', '', t, flags=re.I)  # "(site.com, ...)"
     t = re.sub(r'_[A-Z0-9]{10}$', '', t)  # ASIN no fim do nome
     return t.replace('_', ':').strip()
 
@@ -144,6 +145,18 @@ def _achar_no_site(titulo, site):
         if s > score:
             best, score = slug, s
     return best if score >= 0.8 else None
+
+
+def titulo_site(t, js_texto):
+    """Título limpo para o site: sem edição, sem nome de site, sem "(Autor)" no fim."""
+    t = re.sub(r'\s*\([^()]*Edition\)', '', t)
+    t = re.sub(r'\s*\([^()]*\w\.[a-z]{2,}\b[^()]*\)', '', t, flags=re.I).strip()
+    m = re.search(r'^autor:\s*(.*)$', js_texto, re.M)
+    palavras = lambda x: set(re.findall(r'[^\s,;.]+', x.lower()))
+    g = re.search(r'\s*\(([^()]+)\)$', t)
+    if g and m and m.group(1).strip() and palavras(g.group(1)) <= palavras(m.group(1)):
+        t = t[:g.start()].strip()
+    return t
 
 
 def mes_ano(ts):
@@ -434,8 +447,9 @@ def main():
                     js = SITE / 'livros' / nome
                     texto = re.sub(r'^lido:[ \t]*$', f'lido: {mes_ano(q)}' if q else 'lido:',
                                    js.read_text(encoding='utf-8'), count=1, flags=re.M)
-                    # tira "(Portuguese Edition)" e afins do título
-                    texto = re.sub(r'^(titulo:.*?)\s*\([^)]*Edition\)\s*$', r'\1', texto, count=1, flags=re.M)
+                    # tira "(Portuguese Edition)", "(site.com, ...)" e "(Autor)" do título
+                    texto = re.sub(r'^titulo:.*$', lambda m: 'titulo: ' + titulo_site(m.group(0)[7:], texto),
+                                   texto, count=1, flags=re.M)
                     # gênero vazio: usa o de EXTRA, se o livro estiver lá
                     extra = next((v for k, v in EXTRA.items() if Path(c).name.startswith(k) or t.startswith(k)), None)
                     if extra:

@@ -16,7 +16,7 @@ for block in raw.split('=========='):
     m = re.match(r'^(.*?)\s*\(([^()]*)\)\s*$', head)
     title, author = (m.group(1), m.group(2)) if m else (head, '')
     title = re.sub(r'\s*\((Portuguese|French|Spanish) Edition\)', '', title.split(' -- ')[0]).replace('_ ', ': ').strip()
-    title = re.sub(r'^\d{4} Ray Bradbury - |\s*\(z-library.*\)$|\s*_$', '', title).strip()
+    title = re.sub(r'^\d{4} Ray Bradbury - |\s*\([^()]*\w\.[a-z]{2,}\b[^()]*\)$|\s*_$', '', title, flags=re.I).strip()
     page = re.search(r'página (\d+)', meta); pos = re.search(r'posição ([\d-]+)', meta)
     date = re.search(r'Adicionado: (.*)$', meta)
     loc = f"pág. {page.group(1)}" if page else (f"pos. {pos.group(1)}" if pos else '')
