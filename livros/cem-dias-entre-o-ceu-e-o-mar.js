@@ -17,4 +17,8 @@ Amyr Klink decide partir em uma travessia do Oceano Atlântico, saindo da costa 
 ## O que eu achei
 
 Bom livro.
+
+## Passagens grifadas
+
+> …a maior felicidade que existe é a silenciosa certeza de que vale a pena viver.
 `);

@@ -17,4 +17,10 @@ A complex tale of time travel and time paradoxes, considered by some critics to 
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> The knowledge, it was said, would automatically distort his view, however conscientious he tried to be.
+
+> “In ironing out the disasters of Reality, Eternity rules out the triumphs as well. It is in meeting the great tests that mankind can most successfully rise to great heights. Out of danger and restless insecurity comes the force that pushes mankind to newer and loftier conquests.
 `);

@@ -17,4 +17,12 @@ A finales de 1951, con tan solo veintitrés años, el joven Ernesto Guevara, aú
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> Puede incluso que para muchos, ojalá que así sea, su lectura les impulse a emprender un viaje fuera de las pantallas de sus teléfonos móviles.
+
+> …saltar toda la gama de barreras que las naciones modernas oponen al que quiere viajar.
+
+> …nuestra vocación, nuestra verdadera vocación, era andar eternamente por los caminos y mares del mundo.
 `);

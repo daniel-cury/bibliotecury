@@ -17,4 +17,8 @@ Escreva aqui um resumo do livro.
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> …os grandes ladrões sempre se parecem com gente honesta.
 `);

@@ -27,4 +27,12 @@ Também me fez pensar em como a descolonização e a autodeterminação dos povo
 ## O que eu aprendi
 
 Quando uma causa é justa e o objetivo está claro, nenhum obstáculo externo consegue parar quem está decidido. Paciência, preparo, atitude e motivação são o que tornam tudo possível.
+
+## Passagens grifadas
+
+> Among these young men are chiefs who will never rule because we have no power to govern ourselves; soldiers who will never fight for we have no weapons to fight with; scholars who will never teach because we have no place for them to study.
+
+> It was one of the first times that I saw that it was foolhardy to go against the masses of people. It is no use to take an action to which the masses are opposed, for it will then be impossible to enforce.
+
+> The chief testified to his belief in the innate goodness of man and how moral persuasion plus economic pressure could well lead to a change of heart on the part of white South Africans.
 `);

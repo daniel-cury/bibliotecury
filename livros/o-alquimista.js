@@ -17,4 +17,12 @@ Paulo Coelho já inspirou mais de 200 milhões de leitores por todo o mundo com 
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> “Sou como todas as pessoas: vejo o mundo da maneira que desejava que as coisas acontecessem, e não da maneira que as coisas acontecem.”
+
+> Os pastores casados tinham muita dificuldade em convencer suas esposas de que precisavam andar pelos campos. O amor exigia estar junto da pessoa amada.
+
+> “Tudo o que acontece uma vez, pode nunca mais acontecer. Mas tudo o que acontece duas vezes, acontecerá certamente uma terceira.”
 `);

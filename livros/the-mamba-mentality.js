@@ -21,4 +21,12 @@ Bryant’s detailed accounts are paired with stunning photographs by the Hall of
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> From the beginning, I wanted to be the best. I had a constant craving, a yearning, to improve and be the best. I never needed any external forces to motivate me.
+
+> The only aspect that can’t change, though, is that obsession. You have to enter every activity, every single time, with a want and need to do it to the best of your ability.
+
+> I was not going to let an injury dictate my retirement; I was going to dictate my retirement. That’s when I decided I had to climb that mountain.
 `);

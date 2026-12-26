@@ -23,4 +23,12 @@ http://www.amazon.fr/Fahrenheit-451-Ray-Bradbury/dp/2070415732
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> They name a lot of cars or clothes or swimming-pools mostly and say how swell! But they all say the same things and nobody says anything different from anyone else.
+
+> If you don’t want a man unhappy politically, don’t give him two sides to a question to worry him; give him one. Better yet, give him none. Let him forget there is such a thing as war.
+
+> He was part of us and when he died, all the actions stopped dead and there was no one to do them just the way he did.
 `);

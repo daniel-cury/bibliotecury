@@ -17,4 +17,8 @@ Join Douglas Adams’s hapless hero Arthur Dent as he travels the galaxy with hi
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> He attacked everything in life with a mixture of extraordinary genius and naive incompetence and it was often difficult to tell which was which.
 `);

@@ -17,4 +17,12 @@ capa: capas/chip-war-the-fight-for-the-world-s-most-critical-technology.jpg
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> Last year, the chip industry produced more transistors than the combined quantity of all goods produced by all other companies, in all other industries, in all human history. Nothing else comes close.
+
+> The best result Brown could foresee was a future in which the U.S. would protect Japan, but would do so with weapons powered by Japanese tech. America’s strategy to turn Japan into a transistor salesman seemed to have gone horribly wrong.
+
+> “we should accept that China will be a global tech power in the future and start managing the risk now, rather than pretending the west can sit out China’s technological rise.”
 `);

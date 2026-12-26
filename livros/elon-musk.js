@@ -21,4 +21,12 @@ His father's impact on his psyche would linger. He developed into a tough yet vu
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> “Entrepreneurs are actually not risk takers,” says Roelof Botha. “They’re risk mitigators. They don’t thrive on risk, they never seek to amplify it, instead they try to figure out the controllable variables and minimize their risk.”
+
+> “That’s just the stupidest thing I’ve ever heard,” he said at a couple of meetings. That was a line that Steve Jobs used often. So did Bill Gates and Jeff Bezos. Their brutal honesty could be unnerving, even offensive.
+
+> Bezos was methodical. His motto was gradatim ferociter, or “Step by step, ferociously.” Musk’s instinct was to push and surge and drive people toward insane deadlines, even if it meant taking risks.
 `);

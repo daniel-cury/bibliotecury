@@ -17,4 +17,10 @@ Escreva aqui um resumo do livro.
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> Quem tem coragem consegue levar a bom termo as empresas em que se mete, ainda mesmo que venha de terra estrangeira.
+
+> …desejaria, isso sim, morar sempre com os homens da terra, a comer loto somente, esquecido de vez do retorno.
 `);

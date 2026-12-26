@@ -17,4 +17,12 @@ The New York Times best-selling Freakonomics was a worldwide sensation, selling 
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> There is good reason to be skeptical of data from personal surveys. There is often a vast gulf between how people say they behave and how they actually behave.
+
+> …researchers often rely on what is known as a natural experiment, a set of conditions that mimic the experiment you want to conduct but, for whatever reason, cannot.
+
+> …microeconomists—lurking in the shadows. They seek to understand the choices that individuals make, not just in terms of what they buy but also how often they wash their hands and whether they become terrorists.
 `);

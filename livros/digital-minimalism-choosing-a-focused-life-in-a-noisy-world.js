@@ -17,4 +17,12 @@ Escreva aqui um resumo do livro.
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> …major reason that I recommend taking an extended break before trying to transform your digital life is that without the clarity provided by detox, the addictive pull of the technologies will bias your decisions.
+
+> It’s too easy to be good intentioned about adding some quality activity into your evening, and then, several hours of rabbit hole clicking and binge-watching later, realize that the opportunity has once again dissipated.
+
+> For each of the objectives in the seasonal plan, figure out what actions you can do during the week to make progress on these objectives, and then, crucially, schedule exactly when you’ll do these things.
 `);

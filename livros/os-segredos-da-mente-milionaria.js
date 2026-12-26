@@ -17,4 +17,12 @@ Escreva aqui um resumo do livro.
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> Dinheiro é resultado, riqueza é resultado, saúde é resultado, doença é resultado, o seu peso é resultado. Vivemos num mundo de causa e efeito.
+
+> …o condicionamento do seu subconsciente determina o seu pensamento. O seu pensamento determina as suas decisões e estas determinam as suas ações, que, finalmente, determinam os seus resultados.
+
+> Nenhuma desculpa, nenhum se, nenhum mas, nenhum talvez – e o fracasso não é uma opção. O caminho do guerreiro é simples: “Serei rico ou morrerei tentando.”
 `);

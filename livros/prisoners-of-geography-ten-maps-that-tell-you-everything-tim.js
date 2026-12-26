@@ -17,4 +17,12 @@ Escreva aqui um resumo do livro.
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> …are being held at arm’s length because of their geographic proximity to Russia and because all three have Russian troops or pro-Russian militia on their soil. NATO membership of any of these three could spark a war.
+
+> Barefaced lying in the great chamber of the UN Security Council is simple if your opponent does not have concrete proof of your actions and, more importantly, doesn’t want concrete proof in case he or she has to do something about it.
+
+> They must go near the Philippines, a US ally, before trying to get through the Strait of Malacca between Malaysia, Singapore and Indonesia, all of which are diplomatically and militarily linked to the USA.
 `);

@@ -17,4 +17,12 @@ Escreva aqui um resumo do livro.
 ## O que eu achei
 
 Escreva aqui o que você achou deste livro.
+
+## Passagens grifadas
+
+> That definition excludes the Wall Street banks and hedge funds that bet vast sums on moves in prices without ever coming close to an actual barrel of oil, a bushel of wheat or a tonne of copper.
+
+> ‘The history of Cargill has been to go into places where other people won’t. That’s where opportunity is. Whether there’s crisis, or threat, or things that are high risk, that means there’s opportunity.’
+
+> In Switzerland it was even possible to account for the ‘facilitation fees’, as the bribes were often called in corporate-speak, as tax deductible expenses.
 `);

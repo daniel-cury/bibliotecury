@@ -21,4 +21,12 @@ Para isso, usa a ironia e a lógica para mostrar que os acusadores não sabem do
 ## O que eu achei
 
 Ainda estou lendo. Volto aqui quando terminar.
+
+## Passagens grifadas
+
+> …tente me demonstrar com alguma clareza como todos os deuses consideram, acima de tudo, que essa ação é correta; e se você me demonstrar de maneira satisfatória, por sua sabedoria jamais pararei de elogiá-lo!
+
+> Em pouco tempo então também a respeito dos poetas percebi isto: que não era por sabedoria que poetavam o que poetavam, mas por uma certa natureza e inspirados, tal como os adivinhos divinos e os proferidores de oráculos, pois também esses dizem muitas e belas coisas, mas nada sabem do que dizem.
+
+> …não é para isso que o jurado toma assento – para fazer da justiça favor –, mas para julgar. E ele não jurou favorecer a quem bem lhe parecesse, mas sim fazer valer as leis.
 `);
