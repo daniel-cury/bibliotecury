@@ -50,6 +50,7 @@ LIVROS = [
   "robinson-crusoe",
   "a-arte-da-guerra",
   "apologia-de-socrates",
+  "a-metamorfose-die-verwandlung-portuguese-edition",
 ];
 
 GENEROS = [
